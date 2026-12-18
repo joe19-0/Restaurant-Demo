@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <title>Forno Roma – Wood-Fired Pizza</title>
+  <meta name="claude:search"
+    content="Bilingual (English and Arabic, with right-to-left support) demo website for Forno Roma, a wood-fired pizza restaurant. Browse a filterable menu, choose pizza sizes, add items to a cart drawer and place a mock order. Warm tomato-red, cream and basil-green look, like a food-ordering landing page.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Theme tokens: edit colors here */
+    :root {
+      --bg: #fbf4e6;
+      --sf: #fff9ee;
+      --ink: #2a1a14;
+      --mu: #7a6558;
+      --red: #c8321f;
+      --grn: #3f6b3a;
+      --ln: #ecdcc3;
+      --hd: rgba(251, 244, 230, .93);
+      --sh: 0 6px 18px rgba(42, 26, 20, .1);
+      --d: 1;
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1210;
+        --sf: #261a16;
+        --ink: #f6ebdc;
+        --mu: #b8a596;
+        --red: #d8452d;
+        --grn: #4a7d45;
+        --ln: #3a2a24;
+        --hd: rgba(26, 18, 16, .93);
+        --sh: 0 6px 18px rgba(0, 0, 0, .35);
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1a1210;
+      --sf: #261a16;
+      --ink: #f6ebdc;
+      --mu: #b8a596;
+      --red: #d8452d;
+      --grn: #4a7d45;
+      --ln: #3a2a24;
+      --hd: rgba(26, 18, 16, .93);
+      --sh: 0 6px 18px rgba(0, 0, 0, .35);
+      color-scheme: dark
+    }
+
+    [dir=rtl] {
+      --d: -1
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px))
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.65 "Plus Jakarta Sans", Cairo, system-ui, sans-serif;
+      overflow-x: hidden
+    }
+
+    [dir=rtl] body {
+      font-family: Cairo, "Plus Jakarta Sans", system-ui, sans-serif
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--hd);
+      z-index: 30
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.15
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--grn);
+      outline-offset: 2px
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 20px
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 30;
+      background: var(--hd);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ln)
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      min-height: 64px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--red);
+      text-decoration: none;
+      margin-inline-end: auto
+    }
+
+    .brand svg {
+      width: 32px;
+      height: 32px
+    }
+
+    .links {
+      display: flex;
+      gap: 22px
+    }
+
+    .links a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem
+    }
+
+    .links a:hover {
+      color: var(--red)
+    }
+
+    .btn {
+      background: var(--red);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+      transition: filter .15s
+    }
+
+    .btn:hover {
+      filter: brightness(1.1)
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .ghost {
+      background: none;
+      border: 1.5px solid var(--ln);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-weight: 700
+    }
+
+    .cartb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px
+    }
+
+    .cnt {
+      background: #fff;
+      color: var(--red);
+      border-radius: 999px;
+      min-width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      font-size: .8rem;
+      font-weight: 800
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 24px;
+      overflow: hidden
+    }
+
+    .hg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 18px
+    }
+
+    .hero h1 span {
+      display: block
+    }
+
+    .hero p {
+      color: var(--mu);
+      font-size: 1.1rem;
+      max-width: 30em;
+      margin: 0 0 28px
+    }
+
+    .hp svg {
+      display: block;
+      width: min(560px, 115%);
+      margin-inline-start: auto;
+      margin-inline-end: -70px;
+      filter: drop-shadow(0 24px 30px rgba(42, 26, 20, .28));
+      animation: spin 90s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .hp svg {
+        animation: none
+      }
+
+      html {
+        scroll-behavior: auto
+      }
+    }
+
+    .feat {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding: 28px 0 8px;
+      border-top: 1px solid var(--ln);
+      margin-top: 24px
+    }
+
+    .feat b {
+      display: block;
+      color: var(--grn);
+      font-size: 1.05rem;
+      margin-bottom: 2px
+    }
+
+    .feat span {
+      color: var(--mu);
+      font-size: .93rem
+    }
+
+    /* Menu */
+    .sec {
+      padding: 56px 0
+    }
+
+    .st {
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: 22px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 26px
+    }
+
+    .tabs button {
+      background: var(--sf);
+      border: 1.5px solid var(--ln);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 700
+    }
+
+    .tabs button.on {
+      background: var(--grn);
+      border-color: var(--grn);
+      color: #fff
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px
+    }
+
+    .card {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 22px 22px 14px 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--sh)
+    }
+
+    .ph {
+      height: 176px;
+      display: grid;
+      place-items: center;
+      background: rgba(63, 107, 58, .12);
+      font-size: 4.2rem
+    }
+
+    .ph svg {
+      width: 140px;
+      height: 140px
+    }
+
+    .cb {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1
+    }
+
+    .cb h3 {
+      font-size: 1.15rem
+    }
+
+    .cb p {
+      margin: 0;
+      color: var(--mu);
+      font-size: .9rem;
+      flex: 1
+    }
+
+    .sz {
+      display: flex;
+      gap: 6px
+    }
+
+    .sz button {
+      flex: 1;
+      background: none;
+      border: 1.5px solid var(--ln);
+      border-radius: 8px;
+      padding: 5px 0;
+      font-size: .85rem;
+      font-weight: 700
+    }
+
+    .sz button.on {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .pr {
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--red)
+    }
+
+    .card .btn {
+      padding: 9px 16px;
+      font-size: .9rem
+    }
+
+    /* Visit */
+    .vg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px
+    }
+
+    .vc {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 24px
+    }
+
+    .vc h3 {
+      color: var(--grn);
+      margin-bottom: 12px
+    }
+
+    .vc p {
+      margin: 0 0 12px
+    }
+
+    .vc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .vc li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed var(--ln);
+      padding: 6px 0
+    }
+
+    .vc .btn {
+      margin-inline-end: 8px;
+      margin-top: 4px
+    }
+
+    .wa {
+      background: #1f8a43
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--mu);
+      border-top: 1px solid var(--ln);
+      font-size: .9rem
+    }
+
+    /* Cart drawer */
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      z-index: 40
+    }
+
+    .ov.on {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .dr {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-end: 0;
+      width: min(420px, 100%);
+      background: var(--bg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+      box-shadow: var(--sh);
+      transform: translateX(calc(var(--d)*100%));
+      visibility: hidden;
+      transition: transform .3s, visibility .3s
+    }
+
+    .dr.on {
+      transform: none;
+      visibility: visible
+    }
+
+    .dh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--ln)
+    }
+
+    .dh h2 {
+      font-size: 1.3rem
+    }
+
+    .dh button {
+      background: none;
+      border: 0;
+      font-size: 1.4rem;
+      line-height: 1
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px;
+      gap: 12px
+    }
+
+    .pane[hidden] {
+      display: none
+    }
+
+    .pane.ok {
+      align-items: center;
+      justify-content: center;
+      text-align: center
+    }
+
+    .ok svg {
+      width: 72px
+    }
+
+    #lines {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .ln {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 6px 12px;
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 12px
+    }
+
+    .ln>:nth-child(even) {
+      justify-self: end
+    }
+
+    .q {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .q button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ln);
+      background: var(--bg);
+      font-weight: 800
+    }
+
+    .rm {
+      background: none;
+      border: 0;
+      color: var(--red);
+      font-size: .85rem;
+      text-decoration: underline
+    }
+
+    .tot div {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: var(--mu)
+    }
+
+    .tot .g {
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.2rem;
+      border-top: 1px solid var(--ln);
+      margin-top: 6px;
+      padding-top: 8px
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--ln);
+      border-radius: 10px;
+      background: var(--sf);
+      color: var(--ink);
+      font: inherit
+    }
+
+    .note {
+      font-size: .85rem;
+      color: var(--mu);
+      text-align: center;
+      margin: 0
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      inset-inline: 0;
+      margin: auto;
+      width: max-content;
+      max-width: 90%;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity .25s;
+      z-index: 60;
+      pointer-events: none
+    }
+
+    .toast.on {
+      opacity: 1
+    }
+
+    @media(max-width:760px) {
+      html {
+        scroll-padding-top: calc(120px + env(safe-area-inset-top, 0px))
+      }
+
+      .links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px
+      }
+
+      .hg,
+      .feat,
+      .vg {
+        grid-template-columns: 1fr
+      }
+
+      .hp {
+        order: -1
+      }
+
+      .hp svg {
+        width: 78%;
+        margin: 0 auto
+      }
+
+      .hero {
+        padding-top: 20px
+      }
+
+      .sec {
+        padding: 40px 0
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav wrap">
+      <a class="brand" href="#top"><span id="logo" style="display:flex"></span><span data-brand></span></a>
+      <nav class="links"><a href="#menu" data-i="nav_menu"></a><a href="#craft" data-i="nav_craft"></a><a href="#visit"
+          data-i="nav_visit"></a></nav>
+      <button class="ghost" id="lang" aria-label="Language"></button>
+      <button class="btn cartb" id="cb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 4h2l2.5 11h10L20 8H6" />
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="17" cy="20" r="1.5" />
+        </svg><span data-i="cart"></span><span class="cnt" id="cnt">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hg">
+          <div>
+            <h1><span data-i="h1a"></span><span data-i="h1b"></span></h1>
+            <p data-i="pitch"></p>
+            <a class="btn" href="#menu" data-i="cta"></a>
+          </div>
+          <div class="hp" id="hp"></div>
+        </div>
+        <div class="feat" id="craft">
+          <div><b data-i="c1t"></b><span data-i="c1d"></span></div>
+          <div><b data-i="c2t"></b><span data-i="c2d"></span></div>
+          <div><b data-i="c3t"></b><span data-i="c3d"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="menu">
+      <div class="wrap">
+        <h2 class="st" data-i="menu_t"></h2>
+        <div class="tabs" id="tabs"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="visit">
+      <div class="wrap">
+        <h2 class="st" data-i="visit_t"></h2>
+        <div class="vg">
+          <div class="vc">
+            <h3 data-i="v_addr"></h3>
+            <p id="addr"></p>
+          </div>
+          <div class="vc">
+            <h3 data-i="v_hours"></h3>
+            <ul id="hrs"></ul>
+          </div>
+          <div class="vc">
+            <h3 data-i="v_contact"></h3>
+            <p><bdi id="phn"></bdi></p>
+            <a class="btn" id="tel" data-i="call"></a><a class="btn wa" id="wal" target="_blank" rel="noopener"
+              data-i="wa"></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+
+  <!-- Cart drawer -->
+  <div class="ov" id="ov"></div>
+  <aside class="dr" id="dr" aria-hidden="true">
+    <div class="dh">
+      <h2 data-i="cart_t"></h2><button id="cx" aria-label="Close">&times;</button>
+    </div>
+    <div id="pc" class="pane">
+      <div id="lines"></div>
+      <div class="tot">
+        <div><span data-i="sub"></span><span id="sub"></span></div>
+        <div><span data-i="fee"></span><span id="fee"></span></div>
+        <div class="g"><span data-i="total"></span><span id="tot"></span></div>
+      </div>
+      <button class="btn" id="go" data-i="checkout"></button>
+    </div>
+    <form id="pf" class="pane" hidden>
+      <input id="nm" required data-p="i_name" autocomplete="name">
+      <input id="tl" type="tel" required data-p="i_phone" autocomplete="tel">
+      <input id="ad" required data-p="i_addr" autocomplete="street-address">
+      <div class="tot">
+        <div class="g"><span data-i="total"></span><span id="ftot"></span></div>
+      </div>
+      <button class="btn" data-i="place"></button>
+      <button type="button" class="rm" id="bk" data-i="back"></button>
+      <p class="note" data-i="demo"></p>
+    </form>
+    <div id="pd" class="pane ok" hidden>
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <circle cx="36" cy="36" r="34" fill="#3f6b3a" />
+        <path d="M22 37l10 10 18-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <h3 data-i="dt"></h3>
+      <p id="dm"></p>
+      <button class="btn" id="fin" data-i="close"></button>
+    </div>
+  </aside>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* ---- Editable restaurant info ---- */
+    const CFG = {
+      name: {en: "Forno Roma", ar: "فورنو روما"},
+      cur: "$", fee: 3,
+      phone: "+1 555 010 1234", wa: "15550101234",
+      addr: {en: "📍 12 Via Roma Street, Downtown", ar: "📍 12 شارع فيا روما، وسط المدينة"},
+      hours: [["d1", "12:00 – 23:00"], ["d2", "12:00 – 01:00"], ["d3", "14:00 – 22:00"]]
+    };
+    /* ---- Menu data: p = [small, medium, large] for pizzas, number for sides; c = topping colors; e = emoji ---- */
+    const M = [
+      {id: 1, cat: "classic", n: ["Margherita", "مارغريتا"], d: ["Tomato, fior di latte, basil, olive oil", "طماطم، جبنة فيور دي لاتي، ريحان، زيت زيتون"], p: [7, 10, 13], c: ["#fff", "#3f6b3a"]},
+      {id: 2, cat: "classic", n: ["Marinara", "مارينارا"], d: ["Tomato, garlic, oregano, olive oil", "طماطم، ثوم، أوريجانو، زيت زيتون"], p: [6, 8.5, 11], c: ["#3f6b3a", "#e8d27a"]},
+      {id: 3, cat: "classic", n: ["Pepperoni", "بيبروني"], d: ["Tomato, mozzarella, spicy pepperoni", "طماطم، موزاريلا، بيبروني حار"], p: [8, 11, 14], c: ["#9c2a1a", "#b3412c"]},
+      {id: 4, cat: "classic", n: ["Funghi", "فونغي"], d: ["Tomato, mozzarella, mushrooms, parsley", "طماطم، موزاريلا، مشروم، بقدونس"], p: [8, 11, 14], c: ["#c9b79c", "#8a6a4a"]},
+      {id: 5, cat: "spec", n: ["Quattro Formaggi", "كواترو فورماجي"], d: ["Mozzarella, gorgonzola, parmesan, provolone", "موزاريلا، جورجونزولا، بارميزان، بروفولون"], p: [9, 12.5, 16], c: ["#fff3b0", "#7aa0c4"]},
+      {id: 6, cat: "spec", n: ["Diavola", "ديافولا"], d: ["Spicy salami, chili oil, mozzarella, honey", "سلامي حار، زيت الفلفل، موزاريلا، عسل"], p: [9, 12.5, 16], c: ["#7a1e12", "#e8452a"]},
+      {id: 7, cat: "spec", n: ["Prosciutto & Rocket", "بروشوتو وجرجير"], d: ["Prosciutto, arugula, cherry tomato, shaved parmesan", "بروشوتو، جرجير، طماطم كرزية، بارميزان"], p: [10, 13.5, 17], c: ["#e8a0a0", "#6a9a4a"]},
+      {id: 8, cat: "spec", n: ["Truffle Mushroom", "مشروم الكمأة"], d: ["Cream, wild mushrooms, truffle oil, thyme", "كريمة، مشروم بري، زيت الكمأة، زعتر"], p: [10, 14, 18], c: ["#8a6a4a", "#2a1a14"]},
+      {id: 9, cat: "sides", n: ["Garlic Knots", "عقد الثوم"], d: ["Baked knots with garlic butter and parsley", "عقد خبز مخبوزة بزبدة الثوم والبقدونس"], p: 4.5, e: "🥖"},
+      {id: 10, cat: "sides", n: ["Caesar Salad", "سلطة سيزر"], d: ["Romaine, parmesan, croutons, caesar dressing", "خس روماني، بارميزان، خبز محمص، صلصة سيزر"], p: 6, e: "🥗"},
+      {id: 11, cat: "sides", n: ["Tiramisu", "تيراميسو"], d: ["Mascarpone, espresso, cocoa", "ماسكربوني، إسبريسو، كاكاو"], p: 5.5, e: "🍰"},
+      {id: 12, cat: "sides", n: ["Lemonade", "ليمونادة"], d: ["Fresh lemon and mint", "ليمون طازج ونعناع"], p: 3.5, e: "🍋"}
+    ];
+    const CATS = ["all", "classic", "spec", "sides"];
+    /* ---- UI text (English / Arabic) ---- */
+    const T = {
+      en: {
+        nav_menu: "Menu", nav_craft: "Our Craft", nav_visit: "Visit Us", cart: "Cart",
+        h1a: "Slow-rested dough.", h1b: "Real wood fire.",
+        pitch: "Our dough rests for 48 hours to build deep flavor and a light, airy crumb, then bakes in 90 seconds in a 450°C wood-fired oven.",
+        cta: "See the menu", c1t: "48-hour fermentation", c1d: "Natural yeast, slow rise, easy to digest.",
+        c2t: "450°C wood-fired oven", c2d: "Blistered, crisp-edged crust in 90 seconds.", c3t: "Fresh ingredients", c3d: "San Marzano tomatoes, fior di latte, fresh basil.",
+        menu_t: "Our menu", f_all: "All", f_classic: "Classic Pizza", f_spec: "Specialty Pizza", f_sides: "Sides & Drinks",
+        s0: "Small", s1: "Medium", s2: "Large", add: "Add to Cart", added: "Added to your cart",
+        cart_t: "Your cart", empty: "Your cart is empty. Pick a pizza to get started.", sub: "Subtotal", fee: "Delivery", total: "Total", checkout: "Checkout", rm: "Remove",
+        i_name: "Full name", i_phone: "Phone number", i_addr: "Delivery address", place: "Place order", back: "Back to cart", demo: "Demo only. No real payment is taken.",
+        dt: "Order confirmed!", dm: "Thank you, {n}. Order #{o} is being prepared and should arrive in about 30 minutes.", close: "Close",
+        visit_t: "Find us", v_addr: "Address", v_hours: "Opening hours", v_contact: "Contact", d1: "Mon – Thu", d2: "Fri – Sat", d3: "Sunday", call: "Call us", wa: "WhatsApp",
+        foot: "© 2026 {name}. Demo website."
+      },
+      ar: {
+        nav_menu: "القائمة", nav_craft: "حرفتنا", nav_visit: "زورونا", cart: "السلة",
+        h1a: "عجينة مُخمّرة بهدوء.", h1b: "ونار حطب حقيقية.",
+        pitch: "نُخمّر عجيننا 48 ساعة ليمنحنا نكهة عميقة وقوامًا خفيفًا، ثم نخبزه في 90 ثانية داخل فرن حطب على 450°م.",
+        cta: "شاهد القائمة", c1t: "تخمير 48 ساعة", c1d: "خميرة طبيعية وتخمير بطيء وسهل الهضم.",
+        c2t: "فرن حطب 450°م", c2d: "حواف منتفخة مقرمشة تُخبز في 90 ثانية.", c3t: "مكونات طازجة", c3d: "طماطم سان مارزانو وفيور دي لاتي وريحان طازج.",
+        menu_t: "قائمتنا", f_all: "الكل", f_classic: "بيتزا كلاسيكية", f_spec: "بيتزا مميزة", f_sides: "مقبلات ومشروبات",
+        s0: "صغير", s1: "وسط", s2: "كبير", add: "أضف للسلة", added: "تمت الإضافة للسلة",
+        cart_t: "سلتك", empty: "سلتك فارغة. اختر بيتزا لتبدأ.", sub: "المجموع الفرعي", fee: "التوصيل", total: "الإجمالي", checkout: "إتمام الطلب", rm: "حذف",
+        i_name: "الاسم الكامل", i_phone: "رقم الهاتف", i_addr: "عنوان التوصيل", place: "تأكيد الطلب", back: "العودة للسلة", demo: "نسخة تجريبية. لا يتم أي دفع فعلي.",
+        dt: "تم تأكيد طلبك!", dm: "شكرًا {n}، طلبك رقم {o} قيد التحضير وسيصلك خلال 30 دقيقة تقريبًا.", close: "إغلاق",
+        visit_t: "موقعنا ومواعيدنا", v_addr: "العنوان", v_hours: "ساعات العمل", v_contact: "تواصل معنا", d1: "الاثنين – الخميس", d2: "الجمعة – السبت", d3: "الأحد", call: "اتصل بنا", wa: "واتساب",
+        foot: "© 2026 {name}. موقع تجريبي."
+      }
+    };
+
+    /* ---- State & helpers ---- */
+    let lang = "en", cat = "all", sel = {}, cart = [], lo = null, tm;
+    const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+    const ix = () => lang === "ar" ? 1 : 0, t = k => T[lang][k], fmt = n => CFG.cur + n.toFixed(2);
+    const PT = [[34, 36], [62, 33], [70, 55], [56, 69], [34, 64], [48, 50], [28, 52], [64, 72]];
+    /* Stylized pizza SVG; c = two topping colors */
+    const pz = (c = ["#fff", "#3f6b3a"]) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d99a4e"/><circle cx="50" cy="50" r="41" fill="#c8321f"/><circle cx="50" cy="50" r="38" fill="#f6e3a8"/>${PT.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="${k % 2 ? 4 : 5.5}" fill="${c[k % 2]}"/>`).join("")}</svg>`;
+    const item = l => {const m = M.find(x => x.id == l.id), pi = Array.isArray(m.p); return {name: m.n[ix()] + (pi ? ` (${t("s" + l.s)})` : ""), price: pi ? m.p[l.s] : m.p}};
+
+    /* ---- Rendering ---- */
+    function renderMenu() {
+      $("#tabs").innerHTML = CATS.map(c => `<button class="${c == cat ? "on" : ""}" data-cat="${c}">${t("f_" + c)}</button>`).join("");
+      $("#grid").innerHTML = M.filter(m => cat == "all" || m.cat == cat).map(m => {
+        const pi = Array.isArray(m.p), s = sel[m.id] ?? 1;
+        return `<article class="card"><div class="ph">${m.c ? pz(m.c) : m.e}</div><div class="cb"><h3>${m.n[ix()]}</h3><p>${m.d[ix()]}</p>
+  ${pi ? `<div class="sz">${[0, 1, 2].map(k => `<button class="${k == s ? "on" : ""}" data-id="${m.id}" data-sz="${k}">${t("s" + k)}</button>`).join("")}</div>` : ""}
+  <div class="row"><span class="pr">${fmt(pi ? m.p[s] : m.p)}</span><button class="btn" data-add="${m.id}">${t("add")}</button></div></div></article>`
+      }).join("");
+    }
+    function renderCart() {
+      const sub = cart.reduce((a, l) => a + item(l).price * l.q, 0), fee = cart.length ? CFG.fee : 0;
+      $("#cnt").textContent = cart.reduce((a, l) => a + l.q, 0);
+      $("#lines").innerHTML = cart.length ? cart.map((l, k) => {
+        const f = item(l);
+        return `<div class="ln"><b>${f.name}</b><b>${fmt(f.price * l.q)}</b><div class="q"><button data-q="${k}" data-d="-1" aria-label="-">−</button><span>${l.q}</span><button data-q="${k}" data-d="1" aria-label="+">+</button></div><button class="rm" data-rm="${k}">${t("rm")}</button></div>`
+      }).join("") : `<p class="note">${t("empty")}</p>`;
+      $("#sub").textContent = fmt(sub); $("#fee").textContent = fmt(fee);
+      $("#tot").textContent = $("#ftot").textContent = fmt(sub + fee);
+      $("#go").disabled = !cart.length;
+    }
+    function renderDone() {if (lo) $("#dm").textContent = t("dm").replace("{n}", lo.n).replace("{o}", lo.o)}
+    function applyLang() {
+      const h = document.documentElement; h.lang = lang; h.dir = lang == "ar" ? "rtl" : "ltr";
+      $$("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
+      $$("[data-p]").forEach(e => {e.placeholder = t(e.dataset.p); e.setAttribute("aria-label", t(e.dataset.p))});
+      $$("[data-brand]").forEach(e => e.textContent = CFG.name[lang]);
+      document.title = CFG.name[lang] + (lang == "ar" ? " – بيتزا على نار الحطب" : " – Wood-Fired Pizza");
+      $("#lang").textContent = lang == "ar" ? "EN" : "عربي";
+      $("#addr").textContent = CFG.addr[lang];
+      $("#hrs").innerHTML = CFG.hours.map(h => `<li><span>${t(h[0])}</span><bdi>${h[1]}</bdi></li>`).join("");
+      $("#foot").textContent = t("foot").replace("{name}", CFG.name[lang]);
+      renderMenu(); renderCart(); renderDone();
+    }
+
+    /* ---- Cart actions ---- */
+    function add(id) {
+      const m = M.find(x => x.id == id), s = Array.isArray(m.p) ? (sel[id] ?? 1) : 0, l = cart.find(x => x.id == id && x.s == s);
+      l ? l.q++ : cart.push({id, s, q: 1}); renderCart();
+      const e = $("#toast"); e.textContent = t("added"); e.classList.add("on"); clearTimeout(tm); tm = setTimeout(() => e.classList.remove("on"), 1400);
+    }
+    const show = v => ["pc", "pf", "pd"].forEach(id => $("#" + id).hidden = id != v);
+    function openDr() {show("pc"); $("#dr").classList.add("on"); $("#ov").classList.add("on"); $("#dr").setAttribute("aria-hidden", "false"); $("#cx").focus()}
+    function closeDr() {$("#dr").classList.remove("on"); $("#ov").classList.remove("on"); $("#dr").setAttribute("aria-hidden", "true")}
+
+    /* ---- Events ---- */
+    document.addEventListener("click", e => {
+      const b = e.target.closest("button"), d = b ? b.dataset : {};
+      if (!b) return;
+      if (d.cat) {cat = d.cat; renderMenu()}
+      else if (d.sz !== undefined) {sel[d.id] = +d.sz; renderMenu()}
+      else if (d.add) add(+d.add);
+      else if (d.q !== undefined) {const l = cart[d.q]; l.q += +d.d; if (l.q < 1) cart.splice(d.q, 1); renderCart()}
+      else if (d.rm !== undefined) {cart.splice(d.rm, 1); renderCart()}
+    });
+    $("#cb").onclick = openDr; $("#cx").onclick = $("#ov").onclick = $("#fin").onclick = closeDr;
+    $("#go").onclick = () => show("pf"); $("#bk").onclick = () => show("pc");
+    $("#lang").onclick = () => {lang = lang == "en" ? "ar" : "en"; applyLang()};
+    document.addEventListener("keydown", e => {if (e.key === "Escape") closeDr()});
+    $("#pf").onsubmit = e => {
+      e.preventDefault();
+      lo = {n: $("#nm").value.trim(), o: 1000 + Math.floor(Math.random() * 9000)};
+      cart = []; renderCart(); renderDone(); e.target.reset(); show("pd");
+    };
+
+    /* ---- Init ---- */
+    $("#logo").innerHTML = pz(); $("#hp").innerHTML = pz();
+    $("#tel").href = "tel:" + CFG.phone.replace(/[^+\d]/g, "");
+    $("#wal").href = "https://wa.me/" + CFG.wa; $("#phn").textContent = CFG.phone;
+    applyLang();
+  </script>
+</body>
+
+</html>
